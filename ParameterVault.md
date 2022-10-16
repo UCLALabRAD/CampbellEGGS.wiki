@@ -136,3 +136,6 @@ Less important note but still worth noting: If a parameter is manually removed f
 FULL INFO FORMATS
 
 Note that hyperparameters must also be consistent (for example, will get an error for class “parameter” if it isn’t the case that min < current value < max).
+
+<img width="642" alt="Screen Shot 2022-10-15 at 5 48 51 PM" src="https://user-images.githubusercontent.com/65141162/196012754-8986f1b4-e483-4914-aff8-14d72c406ec0.png">
+
