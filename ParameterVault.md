@@ -1,6 +1,6 @@
 # Purpose
 
-Upon starting, ParameterVault loads parameters from the registry and stores them in a local “parameter vault” dictionary.
+Upon starting, ParameterVault loads parameters from the registry and stores them in a local [parameter vault](https://github.com/UCLALabRAD/CampbellEGGS/wiki/ParameterVault/_edit#selfparameters).
 
 The registry is permanent (its data will survive even if the LabRAD manager is shut down) while the parameter vault is temporary, with the idea being that the client can load parameters from the registry, use or manipulate their values locally in the vault, and then save all the vault’s values permanently to the registry whenever desired. We will call the value of a parameter in the local parameter vault dictionary the “PV value” for short.
 
@@ -37,6 +37,7 @@ Set of clients who are to be alerted when a PV value is set, represented by thei
 ### _self.parameters_
 
 _Dictionary_
+
 The locally stored parameter vault that only lives as long as the server is running. Keys are the registry paths of each parameter, which are tuples of arbitrary length starting with the parameter’s collection’s name and ending with the parameter’s name. Each key maps to the parameter’s PV value. 
 
 # Handling Events
