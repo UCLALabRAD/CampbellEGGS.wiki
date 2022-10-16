@@ -15,18 +15,23 @@ This server also signals all clients whenever a PV value in the vault is changed
 
 # Attributes
 ## Class attributes 
-### registryDirectory (list)
+### __registryDirectory__ 
+
+Type: List of Strings
 Path in registry, representing the place in the registry to look for collections (subdirectories), which will each be searched through recursively for parameters to load.
 
-### onParameterChange (signal)
-LabRAD signal to be sent to all clients whenever a PV value is set (except for the client who was responsible for setting the value)
+### __onParameterChange__ 
+Type: LabRAD signal
+Signal to be sent to all clients whenever a PV value is set (except for the client who was responsible for setting the value)
 
 
 ## Instance attributes
-### self.listeners (set of LabRAD context IDs)
+### __self.listeners__ 
+Type: Set of LabRAD context-IDs
 Set of clients who are to be alerted when a PV value is set, represented by their unique context IDs (this is always just the list of clients with contexts that haven’t expired)
 
-### self.parameters (dictionary)
+### __self.parameters__
+Type: Dictionary
 The locally stored parameter vault that only lives as long as the server is running. Keys are the registry paths of each parameter, which are tuples of arbitrary length starting with the parameter’s collection’s name and ending with the parameter’s name. Each key maps to the parameter’s PV value. 
 
 # Handling Events
@@ -41,22 +46,21 @@ Adds client’s context ID to self.listeners
 Removes client’s context ID from self.listeners
 
 ## Server Stopped
-Savea the PV values in the vault to the permanent registry in case a client forgot to do so manually by calling the self.saveParametersToRegistry setting.
+Saves the PV values in the vault to the permanent registry in case a client forgot to do so manually by calling the self.saveParametersToRegistry setting.
 
 # Settings
-
 ## Set Parameter
+### Signature
 @setting(0, "Set Parameter", collection='s', parameter_name='s', value='?', full_info='b' (default False) , returns='') 
 
 ### Parameters
-* Collection
-The name of the collection (direct subdirectory of registryDirectory) from which the parameter to be set was loaded
+* _Collection_: The name of the collection (direct subdirectory of registryDirectory) from which the parameter to be set was loaded
 
-Parameter Name: The name of the parameter from the aforementioned collection that the client wishes to set to a new value, matching the format of the parameter’s name in the list received from self.get_parameter_names
+* _Parameter Name_: The name of the parameter from the aforementioned collection that the client wishes to set to a new value, matching the format of the parameter’s name in the list received from self.get_parameter_names
 
-Value: Value to set the specified parameter to in the parameter vault (not the registry).
+* _Value_: Value to set the specified parameter to in the parameter vault (not the registry).
 
-Full Info: Indicates whether or not the client has specified the entire PV value in the previous argument, or if they only specified the parameter value. The latter case is used when the client wants the parameter class and hyperparameters to be the same as that specified in the current PV value of the parameter, and thus wants the PV value formatting to be applied automatically to the new parameter value. This latter case also automatically checks that the current PV value is of a valid Full Info format and that new parameter value is consistent with the hyperparameters in the current PV value (see end of PV section for valid full-info tuple formats). Currently, this unfortunately only works if the parameter class is “parameter”, so for other classes this needs to be set to False and the full PV value must be provided.
+* _Full Info_: Indicates whether or not the client has specified the entire PV value in the previous argument, or if they only specified the parameter value. The latter case is used when the client wants the parameter class and hyperparameters to be the same as that specified in the current PV value of the parameter, and thus wants the PV value formatting to be applied automatically to the new parameter value. This latter case also automatically checks that the current PV value is of a valid Full Info format and that new parameter value is consistent with the hyperparameters in the current PV value (see end of PV section for valid full-info tuple formats). Currently, this unfortunately only works if the parameter class is “parameter”, so for other classes this needs to be set to False and the full PV value must be provided.
 
 ### Effects
 Sets PV value of specified parameter to Value if Full Info is True. Otherwise, goes into PV Value, which is the Full Info for the parameter, and changes the parameter value to Value.
@@ -65,24 +69,27 @@ Sets PV value of specified parameter to Value if Full Info is True. Otherwise, g
 None
 
 ### Errors
-Specified parameter was not present in the specified collection when parameters were last loaded from registry.
-Set Full Info to False, and current PV value for parameter was not properly formatted and of parameter class “parameter”.
-Set Full Info to False, and value provided by client to set parameter to was not within range specified in the current Full Info tuple for the parameter in the vault.
+* Specified parameter was not present in the specified collection when parameters were last loaded from registry.
+* Set Full Info to False, and current PV value for parameter was not properly formatted and of parameter class “parameter”.
+* Set Full Info to False, and value provided by client to set parameter to was not within range specified in the current Full Info tuple for the parameter in the vault.
 
+## Get Parameter
+### Signature
 @setting(1, "Get Parameter", collection='s', parameter_name='s', checked='b' (default True), returns=['?'])
-Collection: The name of the collection (direct subdirectory of registryDirectory) from which the parameter to be set was loaded
+### Parameters
+* _Collection_: The name of the collection (direct subdirectory of registryDirectory) from which the parameter to be set was loaded
 
-Parameter Name: The name of the parameter from the aforementioned collection whose local value the client wishes to receive, matching the format of the parameter’s name in the list received from self.get_parameter_names. 
+* _Parameter Name_: The name of the parameter from the aforementioned collection whose local value the client wishes to receive, matching the format of the parameter’s name in the list received from self.get_parameter_names. 
 
-Checked: Indicates whether or not the client wants to receive an error if the PV value for the parameter is not a correctly formatted Full Info tuple (True), or just wants to receive the PV value regardless of format.
+* _Checked_: Indicates whether or not the client wants to receive an error if the PV value for the parameter is not a correctly formatted Full Info tuple (True), or just wants to receive the PV value regardless of format.
 
 
-Returns:
+### Returns
 If checked was True, the value returned will be only the parameter value, loaded from the parameter’s Full Info tuple in the parameter vault. If False, the value returned will be the entire PV Value.
 
-Errors:
--Specified parameter was not present in the specified collection when parameters were last loaded from registry.
--Checked was True and PV Value for parameter was not in a valid Full Info Format (see end of PV section for valid full-info tuple formats).
+### Errors
+* Specified parameter was not present in the specified collection when parameters were last loaded from registry.
+* Checked was True and PV Value for parameter was not in a valid Full Info Format (see end of PV section for valid full-info tuple formats).
 
 @setting(2, "Get Parameter Names", collection='s', returns='*s')
 Collection: The name of the collection (direct subdirectory of registryDirectory) whose parameters’ names we want to get a list of. 
@@ -132,8 +139,8 @@ Less important note but still worth noting: If a parameter is manually removed f
 
 
 
-
-FULL INFO FORMATS
+# Miscellaneous
+## Full Info Formats
 
 Note that hyperparameters must also be consistent (for example, will get an error for class “parameter” if it isn’t the case that min < current value < max).
 
